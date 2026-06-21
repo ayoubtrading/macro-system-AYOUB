@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Fundamental System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #060b14;
+  --surface: #0d1525;
+  --surface2: #121d2e;
+  --surface3: #172236;
+  --border: #1c2d44;
+  --border2: #243650;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --up: #22c55e;
+  --up2: #16a34a;
+  --down: #ef4444;
+  --down2: #b91c1c;
+  --neutral: #64748b;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --gold: #f59e0b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'IBM Plex Sans Arabic', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ─── HEADER ─── */
+header {
+  background: rgba(13,21,37,0.95);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  position: sticky; top:0; z-index:100;
+  backdrop-filter: blur(12px);
+}
+.header-inner { max-width:1440px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo-icon {
+  width:40px; height:40px;
+  background: linear-gradient(135deg,#38bdf8,#818cf8);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+  box-shadow: 0 0 20px rgba(56,189,248,.3);
+}
+.logo-text h1 { font-size:16px; font-weight:700; letter-spacing:-.3px; }
+.logo-text p  { font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; margin-top:1px; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.live-pill {
+  display:flex; align-items:center; gap:6px;
+  background: rgba(34,197,94,.08);
+  border: 1px solid rgba(34,197,94,.25);
+  border-radius:20px; padding:5px 13px;
+  font-size:11px; color:var(--up);
+  font-family:'JetBrains Mono',monospace; font-weight:600;
+}
+.live-dot { width:6px; height:6px; background:var(--up); border-radius:50%; animation:blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1;box-shadow:0 0 4px var(--up)} 50%{opacity:.3;box-shadow:none} }
+.clock-box {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:6px 14px;
+  font-size:13px; font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+  color:var(--text2);
+  letter-spacing:1px;
+}
+
+/* ─── BIAS STRIP ─── */
+.bias-strip { max-width:1440px; margin:20px auto; padding:0 24px; }
+.section-label {
+  font-size:10px; color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase; letter-spacing:2px;
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:10px;
+}
+.section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.strip-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; }
+.strip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius:14px;
+  padding:16px 8px 14px;
+  text-align:center;
+  cursor:pointer;
+  transition: all .2s;
+  position:relative;
+  overflow:hidden;
+}
+.strip-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; border-radius:0 0 14px 14px; }
+.strip-card.up   { border-color:rgba(34,197,94,.3);  background:linear-gradient(160deg,#0d1525,#0a1f15); }
+.strip-card.up::after   { background:var(--up); box-shadow:0 0 8px var(--up); }
+.strip-card.down { border-color:rgba(239,68,68,.3);  background:linear-gradient(160deg,#0d1525,#1f0a0a); }
+.strip-card.down::after { background:var(--down); box-shadow:0 0 8px var(--down); }
+.strip-card.zero { border-color:var(--border); }
+.strip-card.zero::after { background:var(--neutral); }
+.strip-card:hover { transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,.4); }
+.strip-card.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(56,189,248,.3); }
+.s-flag  { font-size:24px; margin-bottom:5px; }
+.s-code  { font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; color:var(--text2); margin-bottom:7px; letter-spacing:1px; }
+.s-bias  { font-size:19px; font-weight:700; font-family:'JetBrains Mono',monospace; line-height:1; }
+.s-bias.up   { color:var(--up); }
+.s-bias.down { color:var(--down); }
+.s-bias.zero { color:var(--neutral); }
+
+/* ─── MAIN ─── */
+.main { max-width:1440px; margin:0 auto; padding:0 24px 60px; }
+
+/* ─── FIXED PAIRS ─── */
+.fp-grid {
+  display:grid;
+  grid-template-columns: repeat(7,1fr);
+  gap:10px;
+}
+
+.fp-card {
+  border-radius:16px;
+  padding:18px 12px 16px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  transition: all .25s;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor:default;
+}
+
+.fp-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+}
+
+.fp-card.buy  {
+  background: linear-gradient(160deg,#0d1525,#081810);
+  border-color: rgba(34,197,94,.35);
+}
+.fp-card.buy::before  { background:linear-gradient(90deg,var(--up),#16a34a); }
+
+.fp-card.sell {
+  background: linear-gradient(160deg,#0d1525,#180808);
+  border-color: rgba(239,68,68,.35);
+}
+.fp-card.sell::before { background:linear-gradient(90deg,var(--down),#b91c1c); }
+
+.fp-card.neutral {
+  border-color:var(--border);
+}
+.fp-card.neutral::before { background:var(--neutral); }
+
+.fp-card:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,.5); }
+
+/* FLAGS ROW */
+.fp-flags {
+  display:flex; align-items:center; justify-content:center;
+  gap:4px; margin-bottom:10px;
+  direction:ltr;
+}
+.fp-flag { font-size:22px; line-height:1; }
+.fp-sep  { font-size:14px; color:var(--text3); font-family:'JetBrains Mono',monospace; padding:0 2px; }
+
+/* PAIR NAME */
+.fp-name {
+  font-size:13px; font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:1.5px; color:var(--text);
+  margin-bottom:12px;
+}
+
+/* DIRECTION BADGE */
+.fp-dir {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  width:100%;
+  padding:9px 0;
+  border-radius:10px;
+  font-size:14px; font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:1px;
+  margin-bottom:12px;
+}
+.fp-dir.buy  { background:rgba(34,197,94,.15);  color:var(--up);   border:1px solid rgba(34,197,94,.3); }
+.fp-dir.sell { background:rgba(239,68,68,.15);  color:var(--down); border:1px solid rgba(239,68,68,.3); }
+.fp-dir.neutral { background:rgba(100,116,139,.12); color:var(--neutral); border:1px solid rgba(100,116,139,.25); }
+
+/* BIAS COMPARE */
+.fp-compare {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:8px 10px;
+  margin-bottom:8px;
+  direction:ltr;
+}
+.fp-side { text-align:center; flex:1; }
+.fp-c-code { font-size:9px; color:var(--text3); font-family:'JetBrains Mono',monospace; margin-bottom:3px; letter-spacing:1px; }
+.fp-c-val  { font-size:14px; font-weight:700; font-family:'JetBrains Mono',monospace; line-height:1; }
+.fp-c-val.up   { color:var(--up); }
+.fp-c-val.down { color:var(--down); }
+.fp-c-val.zero { color:var(--neutral); }
+.fp-divider { width:1px; height:28px; background:var(--border); flex-shrink:0; }
+
+/* DIFF */
+.fp-diff-row {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  font-size:10px; color:var(--text3);
+  font-family:'JetBrains Mono',monospace;
+}
+.fp-diff-val { color:var(--accent); font-weight:700; font-size:12px; }
+
+/* ─── AUTO BEST PAIRS ─── */
+.best-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:12px;
+}
+
+.best-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px 16px;
+  position:relative;
+  overflow:hidden;
+  transition:all .2s;
+}
+.best-card:hover { transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,.4); }
+.best-card.r1 { border-color:rgba(245,158,11,.5); background:linear-gradient(160deg,#0d1525,#130e01); box-shadow:0 0 20px rgba(245,158,11,.08); }
+.best-card.r2 { border-color:rgba(148,163,184,.3); }
+.best-card.r3 { border-color:rgba(180,120,60,.35); }
+
+.best-rank { position:absolute; top:14px; left:14px; font-size:18px; }
+
+.best-pair-name {
+  text-align:center; font-size:18px; font-weight:700;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:2px; margin-bottom:14px; color:var(--text);
+}
+
+.best-sides {
+  display:flex; align-items:center; justify-content:center;
+  gap:12px; margin-bottom:14px;
+}
+.bs { text-align:center; flex:1; }
+.bs-flag { font-size:24px; }
+.bs-code { font-size:12px; font-weight:700; font-family:'JetBrains Mono',monospace; margin:4px 0; color:var(--text2); }
+.bs-bias { font-size:16px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.bs-bias.up { color:var(--up); } .bs-bias.down { color:var(--down); } .bs-bias.zero { color:var(--neutral); }
+.bs-vs { font-size:11px; color:var(--text3); font-family:'JetBrains Mono',monospace; }
+
+.best-dir {
+  text-align:center; padding:9px 14px; border-radius:10px;
+  font-size:13px; font-weight:700; margin-bottom:12px; letter-spacing:1px;
+}
+.best-dir.buy  { background:rgba(34,197,94,.12); color:var(--up);   border:1px solid rgba(34,197,94,.25); }
+.best-dir.sell { background:rgba(239,68,68,.12); color:var(--down); border:1px solid rgba(239,68,68,.25); }
+
+.best-bar-row { display:flex; align-items:center; gap:8px; }
+.best-bar-lbl { font-size:9px; color:var(--text3); font-family:'JetBrains Mono',monospace; white-space:nowrap; text-transform:uppercase; letter-spacing:1px; }
+.best-bar { flex:1; height:5px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+.best-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .6s ease; }
+.best-bar-pct { font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; color:var(--accent); min-width:32px; text-align:left; }
+
+/* ─── ALL CURRENCIES ─── */
+.all-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:14px; }
+.cur-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; transition:all .2s; }
+.cur-card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 28px rgba(0,0,0,.4); }
+.cur-head { display:flex; align-items:center; justify-content:space-between; padding:15px 18px; border-bottom:1px solid var(--border); }
+.cur-left { display:flex; align-items:center; gap:10px; }
+.cur-flag { font-size:22px; }
+.cur-code { font-size:14px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.cur-name { font-size:10px; color:var(--text3); margin-top:2px; }
+.cur-bias { font-size:26px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.cur-bias.up { color:var(--up); } .cur-bias.down { color:var(--down); } .cur-bias.zero { color:var(--neutral); }
+.cur-body { padding:14px 18px; }
+.mini-row { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.mini-row:last-child { margin-bottom:0; }
+.mini-key { font-size:9px; color:var(--text3); font-family:'JetBrains Mono',monospace; min-width:110px; }
+.mini-bar { flex:1; height:4px; background:var(--surface2); border-radius:2px; position:relative; overflow:hidden; }
+.mini-fill { height:100%; border-radius:2px; position:absolute; }
+.mini-val { font-size:10px; font-weight:700; font-family:'JetBrains Mono',monospace; min-width:38px; text-align:left; }
+.mini-val.up { color:var(--up); } .mini-val.down { color:var(--down); } .mini-val.zero { color:var(--neutral); }
+
+/* ─── BACK ─── */
+.back-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text2); padding:8px 16px; border-radius:10px; font-size:13px; cursor:pointer; font-family:'IBM Plex Sans Arabic',sans-serif; transition:all .2s; margin-bottom:20px; display:inline-flex; align-items:center; gap:8px; }
+.back-btn:hover { background:var(--border2); color:var(--text); }
+
+/* ─── DETAIL ─── */
+.detail-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+.detail-left { display:flex; align-items:center; gap:14px; }
+.detail-flag { font-size:44px; }
+.detail-name h2 { font-size:22px; font-weight:700; }
+.detail-name p  { font-size:12px; color:var(--text2); margin-top:3px; }
+.detail-bias-box { text-align:center; }
+.detail-bias-num { font-size:52px; font-weight:700; font-family:'JetBrains Mono',monospace; line-height:1; }
+.detail-bias-num.up { color:var(--up); } .detail-bias-num.down { color:var(--down); } .detail-bias-num.zero { color:var(--neutral); }
+.detail-bias-lbl { font-size:10px; color:var(--text3); margin-top:4px; letter-spacing:1px; }
+
+/* METER */
+.meter-box { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+.meter-lbl { font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px; }
+.meter-track { height:10px; background:var(--surface2); border-radius:5px; position:relative; overflow:visible; }
+.meter-fill { height:100%; border-radius:5px; position:absolute; transition:all .6s ease; }
+.meter-center { position:absolute; left:50%; top:-5px; width:2px; height:20px; background:var(--border2); transform:translateX(-50%); border-radius:1px; }
+.meter-lbls { display:flex; justify-content:space-between; margin-top:8px; font-size:9px; color:var(--text3); font-family:'JetBrains Mono',monospace; }
+
+/* EVENTS */
+.events-wrap { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.events-head { display:grid; grid-template-columns:140px 1fr 70px 100px; padding:11px 20px; background:var(--surface2); border-bottom:1px solid var(--border); font-size:10px; color:var(--text3); font-family:'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.8px; }
+.events-head span:not(:first-child) { text-align:center; }
+.event-row { display:grid; grid-template-columns:140px 1fr 70px 100px; padding:14px 20px; border-bottom:1px solid var(--border); align-items:center; transition:background .15s; }
+.event-row:last-child { border-bottom:none; }
+.event-row:hover { background:rgba(255,255,255,.02); }
+.ev-driver { font-size:13px; font-weight:600; }
+.ev-news   { font-size:11px; color:var(--text2); font-family:'JetBrains Mono',monospace; }
+.ev-weight { text-align:center; font-size:12px; color:var(--accent); font-family:'JetBrains Mono',monospace; }
+.ev-btns { display:flex; align-items:center; justify-content:center; gap:6px; }
+.btn-plus,.btn-minus,.btn-zero { width:32px; height:32px; border-radius:9px; border:none; cursor:pointer; font-size:17px; font-weight:700; display:flex; align-items:center; justify-content:center; transition:all .15s; font-family:'JetBrains Mono',monospace; }
+.btn-plus  { background:rgba(34,197,94,.12);  color:var(--up);      border:1px solid rgba(34,197,94,.25); }
+.btn-minus { background:rgba(239,68,68,.12);  color:var(--down);    border:1px solid rgba(239,68,68,.25); }
+.btn-zero  { background:rgba(100,116,139,.12); color:var(--neutral); border:1px solid rgba(100,116,139,.2); font-size:12px; }
+.btn-plus:hover  { background:rgba(34,197,94,.3);  transform:scale(1.12); }
+.btn-minus:hover { background:rgba(239,68,68,.3);  transform:scale(1.12); }
+.btn-zero:hover  { background:rgba(100,116,139,.3); transform:scale(1.12); }
+.btn-plus.active  { background:var(--up);      color:#000; box-shadow:0 0 12px rgba(34,197,94,.6); }
+.btn-minus.active { background:var(--down);    color:#fff; box-shadow:0 0 12px rgba(239,68,68,.6); }
+.btn-zero.active  { background:var(--neutral); color:#fff; }
+.ev-score { text-align:center; font-size:15px; font-weight:700; font-family:'JetBrains Mono',monospace; min-width:50px; }
+.ev-score.up { color:var(--up); } .ev-score.down { color:var(--down); } .ev-score.zero { color:var(--neutral); }
+.total-row { display:grid; grid-template-columns:140px 1fr 70px 100px; padding:16px 20px; background:var(--surface2); border-top:2px solid var(--border); align-items:center; }
+.total-label { font-size:14px; font-weight:700; }
+.total-score { text-align:center; font-size:24px; font-weight:700; font-family:'JetBrains Mono',monospace; }
+.total-score.up { color:var(--up); } .total-score.down { color:var(--down); } .total-score.zero { color:var(--neutral); }
+
+.hidden { display:none !important; }
+.mt { margin-top:28px; }
+
+@media(max-width:900px){
+  .strip-grid { grid-template-columns:repeat(4,1fr); }
+  .fp-grid    { grid-template-columns:repeat(2,1fr); }
+  .all-grid,.best-grid { grid-template-columns:1fr; }
+}
+@media(max-width:600px){
+  .strip-grid { grid-template-columns:repeat(4,1fr); }
+  .fp-grid    { grid-template-columns:repeat(2,1fr); }
+  .events-head { display:none; }
+  .event-row { grid-template-columns:1fr 100px; grid-template-rows:auto auto; gap:6px; }
+  .ev-weight { display:none; }
+  header { padding:12px 16px; }
+  .main,.bias-strip { padding-left:16px; padding-right:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📊</div>
+      <div class="logo-text">
+        <h1>نظام الماكرو الأساسي</h1>
+        <p>MACRO FUNDAMENTAL SYSTEM</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-pill"><div class="live-dot"></div>LIVE</div>
+      <div class="clock-box" id="clock">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<!-- BIAS STRIP -->
+<div class="bias-strip">
+  <div class="section-label">ملخص الـ Bias — العملات السبع</div>
+  <div class="strip-grid" id="stripGrid"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div id="allView">
+
+    <!-- FIXED PAIRS -->
+    <div class="section-label">أزواجك المختارة</div>
+    <div class="fp-grid" id="fpGrid"></div>
+
+    <!-- BEST AUTO PAIRS -->
+    <div class="section-label mt">أفضل أزواج تلقائياً</div>
+    <div class="best-grid" id="bestGrid"></div>
+
+    <!-- ALL CURRENCIES -->
+    <div class="section-label mt">تفاصيل العملات — اضغط لتعديل الأخبار</div>
+    <div class="all-grid" id="allGrid"></div>
+
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detailView" class="hidden">
+    <button class="back-btn" onclick="showAll()">← رجوع للرئيسية</button>
+    <div class="detail-head">
+      <div class="detail-left">
+        <div class="detail-flag" id="dFlag"></div>
+        <div class="detail-name"><h2 id="dName"></h2><p id="dTrend"></p></div>
+      </div>
+      <div class="detail-bias-box">
+        <div class="detail-bias-num" id="dBiasNum"></div>
+        <div class="detail-bias-lbl">FUNDAMENTAL BIAS</div>
+      </div>
+    </div>
+    <div class="meter-box">
+      <div class="meter-lbl">مقياس الاتجاه الأساسي</div>
+      <div class="meter-track">
+        <div class="meter-fill" id="mFill"></div>
+        <div class="meter-center"></div>
+      </div>
+      <div class="meter-lbls"><span>هابط قوي −100%</span><span>محايد 0%</span><span>صاعد قوي +100%</span></div>
+    </div>
+    <div class="events-wrap">
+      <div class="events-head"><span>المحرك</span><span>الخبر الاقتصادي</span><span>الوزن</span><span>النتيجة</span></div>
+      <div id="eventsBody"></div>
+      <div class="total-row">
+        <div class="total-label">🏁 المحصلة النهائية</div><div></div><div></div>
+        <div class="total-score" id="totalScore"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const DATA = [
+  { code:'USD', flag:'🇺🇸', name:'الدولار الأمريكي', trend:'صاعد قوي 📈', events:[
+    {driver:'قطاع الخدمات',   news:'ISM Services PMI',         weight:10, state:1},
+    {driver:'التوظيف',        news:'JOLTS / ADP',              weight:15, state:1},
+    {driver:'التضخم',         news:'ISM Manufacturing Prices', weight:25, state:-1},
+    {driver:'مبيعات التجزئة',news:'Core Retail Sales m/m',    weight:15, state:1},
+    {driver:'النمو',          news:'ISM Manufacturing PMI',    weight:10, state:1},
+    {driver:'أسعار الفائدة', news:'Federal Funds Rate',       weight:25, state:0},
+  ]},
+  { code:'EUR', flag:'🇪🇺', name:'اليورو', trend:'صاعد 📈', events:[
+    {driver:'قطاع الخدمات',   news:'German Flash Services PMI',   weight:10, state:-1},
+    {driver:'التوظيف',        news:'Unemployment Rate',            weight:15, state:0},
+    {driver:'التضخم',         news:'Core CPI Flash Estimate y/y', weight:25, state:1},
+    {driver:'مبيعات التجزئة',news:'Retail Sales m/m',             weight:15, state:1},
+    {driver:'النمو',          news:'French Flash GDP q/q',         weight:10, state:1},
+    {driver:'أسعار الفائدة', news:'Main Refinancing Rate',        weight:25, state:0},
+  ]},
+  { code:'GBP', flag:'🇬🇧', name:'الجنيه الإسترليني', trend:'هابط قوي 📉', events:[
+    {driver:'قطاع الخدمات',   news:'Flash Services PMI',   weight:10, state:-1},
+    {driver:'التوظيف',        news:'Claimant Count Change', weight:15, state:-1},
+    {driver:'التضخم',         news:'CPI y/y',               weight:25, state:-1},
+    {driver:'مبيعات التجزئة',news:'Retail Sales m/m',      weight:15, state:-1},
+    {driver:'النمو',          news:'Prelim GDP q/q',        weight:10, state:1},
+    {driver:'أسعار الفائدة', news:'Official Bank Rate',    weight:25, state:0},
+  ]},
+  { code:'JPY', flag:'🇯🇵', name:'الين الياباني', trend:'هابط ضعيف 📉', events:[
+    {driver:'قطاع الخدمات',   news:'Flash Services PMI', weight:10, state:0},
+    {driver:'التوظيف',        news:'Unemployment Rate',   weight:15, state:0},
+    {driver:'التضخم',         news:'Tokyo Core CPI y/y', weight:20, state:-1},
+    {driver:'مبيعات التجزئة',news:'Retail Sales y/y',    weight:10, state:0},
+    {driver:'النمو',          news:'Prelim GDP q/q',      weight:10, state:0},
+    {driver:'أسعار الفائدة', news:'BOJ Policy Rate',     weight:35, state:0},
+  ]},
+  { code:'AUD', flag:'🇦🇺', name:'الدولار الأسترالي', trend:'هابط 📉', events:[
+    {driver:'قطاع الخدمات',   news:'Judo Bank Flash Services PMI', weight:10, state:0},
+    {driver:'التوظيف',        news:'Employment Change',             weight:15, state:-1},
+    {driver:'التضخم',         news:'CPI y/y',                      weight:25, state:-1},
+    {driver:'مبيعات التجزئة',news:'Retail Sales m/m',              weight:15, state:0},
+    {driver:'النمو',          news:'GDP q/q',                       weight:10, state:-1},
+    {driver:'أسعار الفائدة', news:'Cash Rate',                     weight:25, state:1},
+  ]},
+  { code:'CAD', flag:'🇨🇦', name:'الدولار الكندي', trend:'هابط 📉', events:[
+    {driver:'قطاع الخدمات',   news:'Ivey PMI',             weight:10, state:1},
+    {driver:'التوظيف',        news:'Employment Change',     weight:15, state:-1},
+    {driver:'التضخم',         news:'CPI m/m',               weight:25, state:-1},
+    {driver:'مبيعات التجزئة',news:'Core Retail Sales m/m', weight:15, state:1},
+    {driver:'النمو',          news:'GDP m/m',               weight:10, state:-1},
+    {driver:'أسعار الفائدة', news:'Overnight Rate',        weight:25, state:0},
+  ]},
+  { code:'NZD', flag:'🇳🇿', name:'الدولار النيوزيلندي', trend:'صاعد ضعيف 📈', events:[
+    {driver:'قطاع الخدمات',   news:'BusinessNZ Services Index', weight:10, state:0},
+    {driver:'التوظيف',        news:'Employment Change',          weight:15, state:0},
+    {driver:'التضخم',         news:'CPI q/q',                   weight:25, state:1},
+    {driver:'مبيعات التجزئة',news:'Retail Sales q/q',          weight:15, state:0},
+    {driver:'النمو',          news:'GDP q/q',                   weight:10, state:-1},
+    {driver:'أسعار الفائدة', news:'Official Cash Rate',        weight:25, state:0},
+  ]},
+];
+
+// الأزواج الثابتة — الترتيب الصحيح للأعلام
+const FIXED_PAIRS = [
+  { base:'AUD', quote:'JPY', bFlag:'🇦🇺', qFlag:'🇯🇵' },
+  { base:'EUR', quote:'JPY', bFlag:'🇪🇺', qFlag:'🇯🇵' },
+  { base:'CAD', quote:'JPY', bFlag:'🇨🇦', qFlag:'🇯🇵' },
+  { base:'USD', quote:'JPY', bFlag:'🇺🇸', qFlag:'🇯🇵' },
+  { base:'GBP', quote:'JPY', bFlag:'🇬🇧', qFlag:'🇯🇵' },
+  { base:'NZD', quote:'JPY', bFlag:'🇳🇿', qFlag:'🇯🇵' },
+  { base:'EUR', quote:'USD', bFlag:'🇪🇺', qFlag:'🇺🇸' },
+];
+
+let currentIdx = null;
+
+function getBias(c){ return c.events.reduce((s,e)=>s+(e.state*e.weight),0); }
+function cls(v){ return v>0?'up':v<0?'down':'zero'; }
+function fmt(v){ if(v>0) return '+'+v+'%'; if(v<0) return v+'%'; return '0%'; }
+function getByCode(code){ return DATA.find(c=>c.code===code); }
+
+// CLOCK
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+
+    String(n.getMinutes()).padStart(2,'0')+':'+
+    String(n.getSeconds()).padStart(2,'0');
+}
+setInterval(tick,1000); tick();
+
+// STRIP
+function renderStrip(){
+  document.getElementById('stripGrid').innerHTML=DATA.map((c,i)=>{
+    const b=getBias(c),cl=cls(b);
+    return `<div class="strip-card ${cl} ${currentIdx===i?'active':''}" onclick="showDetail(${i})">
+      <div class="s-flag">${c.flag}</div>
+      <div class="s-code">${c.code}</div>
+      <div class="s-bias ${cl}">${fmt(b)}</div>
+    </div>`;
+  }).join('');
+}
+
+// FIXED PAIRS
+function renderFixed(){
+  document.getElementById('fpGrid').innerHTML=FIXED_PAIRS.map(p=>{
+    const bC=getByCode(p.base), qC=getByCode(p.quote);
+    if(!bC||!qC) return '';
+    const bb=getBias(bC), qb=getBias(qC), diff=bb-qb;
+    let lbl,dc,icon;
+    if(diff>0){lbl='BUY';dc='buy';icon='▲';}
+    else if(diff<0){lbl='SELL';dc='sell';icon='▼';}
+    else{lbl='محايد';dc='neutral';icon='→';}
+    const bCls=cls(bb), qCls=cls(qb);
+    return `<div class="fp-card ${dc}">
+      <div class="fp-flags" style="direction:ltr">
+        <span class="fp-flag">${p.bFlag}</span>
+        <span class="fp-sep">/</span>
+        <span class="fp-flag">${p.qFlag}</span>
+      </div>
+      <div class="fp-name">${p.base}/${p.quote}</div>
+      <div class="fp-dir ${dc}">${icon} ${lbl}</div>
+      <div class="fp-compare" style="direction:ltr">
+        <div class="fp-side">
+          <div class="fp-c-code">${p.base}</div>
+          <div class="fp-c-val ${bCls}">${fmt(bb)}</div>
+        </div>
+        <div class="fp-divider"></div>
+        <div class="fp-side">
+          <div class="fp-c-code">${p.quote}</div>
+          <div class="fp-c-val ${qCls}">${fmt(qb)}</div>
+        </div>
+      </div>
+      <div class="fp-diff-row">الفرق: <span class="fp-diff-val">${Math.abs(diff)}%</span></div>
+    </div>`;
+  }).join('');
+}
+
+// BEST AUTO PAIRS
+function renderBest(){
+  const biases=DATA.map(c=>({code:c.code,flag:c.flag,bias:getBias(c)}));
+  const pairs=[];
+  for(let i=0;i<biases.length;i++){
+    for(let j=i+1;j<biases.length;j++){
+      const a=biases[i],b=biases[j],diff=Math.abs(a.bias-b.bias);
+      if(diff===0) continue;
+      let base,quote,dir;
+      if(a.bias>b.bias){base=a;quote=b;dir='BUY '+a.code+'/'+b.code;}
+      else{base=b;quote=a;dir='BUY '+b.code+'/'+a.code;}
+      pairs.push({a,b,diff,dir,base,quote});
+    }
+  }
+  pairs.sort((x,y)=>y.diff-x.diff);
+  const top=pairs.slice(0,6), mx=top[0]?.diff||1;
+  const em=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
+  document.getElementById('bestGrid').innerHTML=top.map((p,i)=>{
+    const sp=Math.round((p.diff/mx)*100), rc=i<3?`r${i+1}`:'';
+    const aCls=cls(p.a.bias),bCls=cls(p.b.bias);
+    return `<div class="best-card ${rc}">
+      <div class="best-rank">${em[i]}</div>
+      <div class="best-pair-name">${p.dir.replace('BUY ','')}</div>
+      <div class="best-sides">
+        <div class="bs"><div class="bs-flag">${p.a.flag}</div><div class="bs-code">${p.a.code}</div><div class="bs-bias ${aCls}">${fmt(p.a.bias)}</div></div>
+        <div class="bs-vs">VS</div>
+        <div class="bs"><div class="bs-flag">${p.b.flag}</div><div class="bs-code">${p.b.code}</div><div class="bs-bias ${bCls}">${fmt(p.b.bias)}</div></div>
+      </div>
+      <div class="best-dir buy">📈 ${p.dir}</div>
+      <div class="best-bar-row">
+        <div class="best-bar-lbl">قوة الإشارة</div>
+        <div class="best-bar"><div class="best-bar-fill" style="width:${sp}%"></div></div>
+        <div class="best-bar-pct">${sp}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ALL CURRENCIES
+function renderAll(){
+  document.getElementById('allGrid').innerHTML=DATA.map((c,i)=>{
+    const b=getBias(c),cl=cls(b);
+    const rows=c.events.map(e=>{
+      const sc=e.state*e.weight,ecl=cls(sc),pct=Math.abs(sc)/e.weight*100;
+      const fs=sc>0?`background:var(--up);width:${pct/2}%;left:50%;`:sc<0?`background:var(--down);width:${pct/2}%;right:50%;`:'';
+      return `<div class="mini-row">
+        <div class="mini-key">${e.news}</div>
+        <div class="mini-bar"><div class="mini-fill" style="${fs}"></div></div>
+        <div class="mini-val ${ecl}">${fmt(sc)}</div>
+      </div>`;
+    }).join('');
+    return `<div class="cur-card" onclick="showDetail(${i})">
+      <div class="cur-head">
+        <div class="cur-left"><div class="cur-flag">${c.flag}</div><div><div class="cur-code">${c.code}</div><div class="cur-name">${c.name}</div></div></div>
+        <div class="cur-bias ${cl}">${fmt(b)}</div>
+      </div>
+      <div class="cur-body">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+// DETAIL
+function renderDetail(){
+  const c=DATA[currentIdx],b=getBias(c),cl=cls(b);
+  document.getElementById('dFlag').textContent=c.flag;
+  document.getElementById('dName').textContent=c.code+' — '+c.name;
+  document.getElementById('dTrend').textContent=c.trend;
+  const bn=document.getElementById('dBiasNum');
+  bn.textContent=fmt(b); bn.className='detail-bias-num '+cl;
+  const mf=document.getElementById('mFill'),pct=Math.abs(b);
+  if(b>0){mf.style.left='50%';mf.style.right='auto';mf.style.width=(pct/2)+'%';mf.style.background='linear-gradient(90deg,var(--up2),var(--up))';}
+  else if(b<0){mf.style.right='50%';mf.style.left='auto';mf.style.width=(pct/2)+'%';mf.style.background='linear-gradient(90deg,var(--down),var(--down2))';}
+  else{mf.style.width='0%';}
+  document.getElementById('eventsBody').innerHTML=c.events.map((e,ei)=>{
+    const sc=e.state*e.weight,ecl=cls(sc);
+    return `<div class="event-row">
+      <div><div class="ev-driver">${e.driver}</div><div class="ev-news">${e.news}</div></div>
+      <div></div>
+      <div class="ev-weight">${e.weight}%</div>
+      <div><div class="ev-btns">
+        <button class="btn-plus  ${e.state===1?'active':''}"  onclick="setState(${ei},1)">+</button>
+        <button class="btn-zero  ${e.state===0?'active':''}"  onclick="setState(${ei},0)">◼</button>
+        <button class="btn-minus ${e.state===-1?'active':''}" onclick="setState(${ei},-1)">−</button>
+        <div class="ev-score ${ecl}">${fmt(sc)}</div>
+      </div></div>
+    </div>`;
+  }).join('');
+  const ts=document.getElementById('totalScore');
+  ts.textContent=fmt(b); ts.className='total-score '+cl;
+}
+
+function setState(ei,state){
+  DATA[currentIdx].events[ei].state=state;
+  renderStrip(); renderDetail(); renderAll(); renderBest(); renderFixed();
+}
+
+function showDetail(i){
+  currentIdx=i;
+  document.getElementById('allView').classList.add('hidden');
+  document.getElementById('detailView').classList.remove('hidden');
+  renderStrip(); renderDetail();
+}
+
+function showAll(){
+  currentIdx=null;
+  document.getElementById('detailView').classList.add('hidden');
+  document.getElementById('allView').classList.remove('hidden');
+  renderStrip(); renderAll(); renderBest(); renderFixed();
+}
+
+renderStrip(); renderAll(); renderBest(); renderFixed();
+</script>
+</body>
+</html>
